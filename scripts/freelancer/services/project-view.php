@@ -10,7 +10,7 @@ class viewproject extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/project-view.php";
+        include "scripts/freelancer/containers/project-view.php";
     }
 
    

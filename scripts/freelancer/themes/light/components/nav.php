@@ -1,3 +1,9 @@
+<?php
+$navUser = null;
+if (isset($_SESSION['user_id'])) {
+	$navUser = fetchuserprofile($_SESSION['user_id']);
+}
+?>
 <header id="header-container" class="fullwidth">
 
 	<!-- Header -->
@@ -26,7 +32,7 @@
 
 						<li><a href="#">Find Work</a>
 							<ul class="dropdown-nav">
-								<li><a href="#">Browse Jobs</a>
+								<li><a href="?action=jobs">Browse Jobs</a>
 									<ul class="dropdown-nav">
 										<!-- <li><a href="jobs-list-layout-full-page-map.html">Full Page List + Map</a></li>
 										<li><a href="jobs-grid-layout-full-page-map.html">Full Page Grid + Map</a></li>

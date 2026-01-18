@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * Validates user login credentials against the database.
+ */
 function validateLogin(mysqli $conn, string $email, string $password) {
     $sql = "SELECT * FROM userlist WHERE email = ?";
 
@@ -18,18 +21,35 @@ function validateLogin(mysqli $conn, string $email, string $password) {
 
     if ($result->num_rows === 1) {
         $user = $result->fetch_assoc();
-        
-       
-        if ($password === $user['password'] ) {
-            
+        $hashedPassword = $user['password'];
+
+        $passwordMatches = password_verify($password, $hashedPassword);
+        $needsRehash = false;
+
+        if (!$passwordMatches && hash_equals($hashedPassword, $password)) {
+            $passwordMatches = true;
+            $needsRehash = true;
+        }
+
+        if ($passwordMatches) {
+            if ($needsRehash) {
+                $newHash = password_hash($password, PASSWORD_DEFAULT);
+                $updateStmt = $conn->prepare("UPDATE userlist SET password = ? WHERE user_id = ?");
+                if ($updateStmt) {
+                    $updateStmt->bind_param("si", $newHash, $user['user_id']);
+                    $updateStmt->execute();
+                    $updateStmt->close();
+                }
+            }
+
             unset($user['password']); 
-            
+
             $stmt->close();
             return $user;
-        } else {
-            $stmt->close();
-             return $user;
         }
+
+        $stmt->close();
+        return false;
     } else {
         $stmt->close();
         return false;
@@ -39,23 +59,28 @@ function validateLogin(mysqli $conn, string $email, string $password) {
 global $JX_db;
 
 if(isset($_POST['loginbtn'])){
-   $result = validateLogin($JX_db, $_POST['email'], $_POST['password']);
+   $email = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL);
+   $password = $_POST['password'] ?? '';
+
+   if (!$email || $password === '') {
+       header("Location: entry?error=" . urlencode("Please enter your email and password."));
+       exit();
+   }
+
+   $result = validateLogin($JX_db, $email, $password);
    if(!$result){
-    echo "Invalid email or password."; 
-        var_dump($result);
- 
-   }else{
-    
+        header("Location: entry?error=" . urlencode("Invalid email or password."));
+        exit();
+   }
+
     $_SESSION['user_id'] = $result['user_id'];
     $_SESSION['email'] = $result['email'];
-        setcookie("user_id",$result['user_id']);
+    setcookie("user_id",$result['user_id']);
     setcookie("user_data",json_encode($result));
 
-    $ids = $result['user_id'];
-    header("Location: freelancer?signing=$ids");
+    header("Location: freelancer");
     exit();
-   }
 }else{
- header("Location: entry");
+    header("Location: entry");
     exit();
 }

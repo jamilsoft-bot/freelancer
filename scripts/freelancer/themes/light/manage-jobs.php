@@ -4,6 +4,12 @@
 		<?php f_delete_item('user_posts','post_id') ?>
 
 	<div class="dashboard-content-inner">
+		<?php if (isset($_GET['error'])) { ?>
+			<div class="notification error"><?php echo htmlspecialchars($_GET['error']); ?></div>
+		<?php } ?>
+		<?php if (isset($_GET['success'])) { ?>
+			<div class="notification success"><?php echo htmlspecialchars($_GET['success']); ?></div>
+		<?php } ?>
 
 		<!-- Dashboard Headline -->
 		<div class="dashboard-headline">
@@ -37,10 +43,10 @@
 						<?php 
 						
 						
-						$jobs = fetchTableWithFilter("user_posts","type","job");
+						$jobs = getUserJobs($GLOBALS['JX_db'], intval($_SESSION['user_id']));
 
 						foreach ($jobs as $job) {
-							include "components/user-job-card.php"; 
+							include "scripts/freelancer/themes/light/components/user-job-card.php"; 
 						}
 
 

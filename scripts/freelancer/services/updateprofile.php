@@ -10,7 +10,7 @@ class fupdateprofilex extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/updateprofile1.php";
+        include "scripts/freelancer/containers/updateprofile1.php";
     }
 
    

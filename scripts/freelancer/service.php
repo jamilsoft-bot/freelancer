@@ -180,51 +180,79 @@ class processlogin extends JX_Serivce implements JX_service
 
 class processreg extends JX_Serivce implements JX_service
 {
+  /**
+   * Handles registration submissions and starts onboarding flow.
+   */
   public function main()
   {
     global $JX_db;
 
     if (isset($_POST['regbtn'])) {
-      // var_dump($_POST);
-      //unset($_POST['repeat-password']);
-      unset($_POST['cc']);
-      unset($_POST['regbtn']);
+      $email = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL);
+      $password = $_POST['password'] ?? '';
+      $fullname = sanitizeText($_POST['fullname'] ?? '');
+      $accountType = $_POST['account_type'] ?? '';
 
-      $_POST['reset_id'] = random_int(1000000, 9999999);
-      $result =  $this->insert($_POST);
-      $usertype = $_POST['account_type'];
-      $resetid = $_POST['reset_id'];
-      if ($usertype == 'standard') {
+      if (!$email || $fullname === '' || $password === '' || !in_array($accountType, ['standard', 'premium'], true)) {
+        header("Location: register?error=" . urlencode("Please complete all required fields."));
+        exit();
+      }
+
+      if (strlen($password) < 8) {
+        header("Location: register?error=" . urlencode("Password must be at least 8 characters."));
+        exit();
+      }
+
+      $stmt = $JX_db->prepare("SELECT user_id FROM userlist WHERE email = ?");
+      $stmt->bind_param("s", $email);
+      $stmt->execute();
+      $result = $stmt->get_result();
+      if ($result->num_rows > 0) {
+        $stmt->close();
+        header("Location: register?error=" . urlencode("Email already registered."));
+        exit();
+      }
+      $stmt->close();
+
+      $resetId = random_int(1000000, 9999999);
+      $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+      $stmt = $JX_db->prepare("INSERT INTO userlist (email, password, fullname, account_type, reset_id) VALUES (?, ?, ?, ?, ?)");
+      $stmt->bind_param("ssssi", $email, $passwordHash, $fullname, $accountType, $resetId);
+
+      if (!$stmt->execute()) {
+        $stmt->close();
+        header("Location: register?error=" . urlencode("Unable to create account. Please try again."));
+        exit();
+      }
+
+      $userId = $stmt->insert_id;
+      $stmt->close();
+
+      $_SESSION['user_id'] = $userId;
+      $_SESSION['email'] = $email;
+
+      $resetid = $resetId;
+      if ($accountType === 'standard') {
         include "scripts/freelancer/themes/light/welcomepage.php";
       } else {
         include "scripts/freelancer/themes/light/welcomepage2.php";
       }
     }
   }
+}
 
-  public function insert($data_array)
+class logout extends JX_Serivce implements JX_service
+{
+  /**
+   * Clears the authenticated session and returns to the login page.
+   */
+  public function main()
   {
-    global $JX_db;
-    $columns = array_keys($data_array);
-    $values = array_values($data_array);
-    $escaped_values = array_map(function ($value) {
-      if (is_string($value)) {
-        return "'" . $value . "'";
-      }
-      return $value;
-    }, $values);
-
-    $sql = "INSERT INTO userlist ("
-      . implode(", ", $columns)
-      . ") VALUES ("
-      . implode(", ", $escaped_values)
-      . ")";
-
-    if ($JX_db->query($sql)) {
-      return true;
-    } else {
-      return $JX_db->error;
-    }
+    session_unset();
+    session_destroy();
+    header("Location: entry?success=" . urlencode("You have been logged out."));
+    exit();
   }
 }
 
@@ -234,14 +262,6 @@ class jobsearch extends JX_Serivce implements JX_service
 {
   public function main()
   {
-    if(isset($_POST)){
-
-     // var_dump($_POST);
-    include "themes/light/job-search.php";
-
-    }else{
-          include "themes/light/job-list.php";
-
-    }
+    include "scripts/freelancer/containers/jobs.php";
   }
 }

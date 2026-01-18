@@ -10,7 +10,7 @@ class jobs extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/jobs.php";
+        include "scripts/freelancer/containers/jobs.php";
     }
 
    

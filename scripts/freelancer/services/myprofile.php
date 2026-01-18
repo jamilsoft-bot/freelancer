@@ -10,7 +10,7 @@ class fmyprofile extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/my-profile-feed.php";
+        include "scripts/freelancer/containers/my-profile-feed.php";
     }
 
    

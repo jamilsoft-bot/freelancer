@@ -13,7 +13,7 @@ class company extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/company-profile.php";
+        include "scripts/freelancer/containers/company-profile.php";
     }
 
    

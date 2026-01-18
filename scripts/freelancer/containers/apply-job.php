@@ -1,4 +1,13 @@
- 
+<?php
+$applications = getApplicationsByPost($GLOBALS['JX_db'], $job['post_id'], 'job');
+$applicationCount = count($applications);
+?>
+  <?php if (isset($_GET['error'])) { ?>
+    <div class="alert alert-danger"><?php echo htmlspecialchars($_GET['error']); ?></div>
+  <?php } ?>
+  <?php if (isset($_GET['success'])) { ?>
+    <div class="alert alert-success"><?php echo htmlspecialchars($_GET['success']); ?></div>
+  <?php } ?>
   <div class="modal" id="mymodal">
       <div class="modal-dialog">
         <button
@@ -15,24 +24,33 @@
           </div>
           <div class="modal-body">
             <div class="innerbody apply-jobbox">
-              <h3>Attach File With CV</h3>
-              <form>
-                <input type="text" placeholder="Full Name" /><br />
-                <input type="email" placeholder="Email Address" />
+              <h3>Submit Your Proposal</h3>
+              <form action="?action=applyjob&id=<?php echo $job['post_id']; ?>" method="post">
+                <input type="text" name="bid_amount" placeholder="Bid Amount (USD)" required /><br />
+                <input type="text" name="estimated_duration" placeholder="Estimated Duration (e.g. 2 weeks)" required />
+                <textarea name="cover_letter" placeholder="Cover Letter" rows="4" required></textarea>
+                <button type="submit" class="place-bid-btn">Submit Proposal</button>
               </form>
               <div class="select-files">
-                <input type="file" class="custom-file-input" />
-                <p>Upload your cv / resume file. Max file size : 3MB</p>
+                <p>Your proposal will be sent to the client for review.</p>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            <button class="place-bid-btn">Apply a Job</button>
-            <button>Cancel</button>
+            <button data-dismiss="modal">Close</button>
           </div>
         </div>
       </div>
     </div>
+    <section class="post-bar">
+      <h3>Apply to this Job</h3>
+      <form action="?action=applyjob&id=<?php echo $job['post_id']; ?>" method="post">
+        <input type="text" name="bid_amount" placeholder="Bid Amount (USD)" required />
+        <input type="text" name="estimated_duration" placeholder="Estimated Duration (e.g. 2 weeks)" required />
+        <textarea name="cover_letter" placeholder="Cover Letter" rows="4" required></textarea>
+        <button type="submit" class="place-bid-btn">Submit Proposal</button>
+      </form>
+    </section>
  <main>
         <div class="main-section">
           <div class="container">
@@ -46,17 +64,17 @@
                           <li>
                             <h3>Applicants</h3>
                             <br />
-                            <p>10</p>
+                            <p><?php echo $applicationCount; ?></p>
                           </li>
                           <li>
                             <h3>Job Type</h3>
                             <br />
-                            <p>Full Time</p>
+                            <p><?php echo htmlspecialchars($job['jobtype']); ?></p>
                           </li>
                           <li>
                             <h3>Salary</h3>
                             <br />
-                            <p>$600 - Mannual</p>
+                            <p>$<?php echo htmlspecialchars($job['minbudget']); ?> - $<?php echo htmlspecialchars($job['maxbudget']); ?></p>
                           </li>
                           <li>
                             <h3>Views</h3>
@@ -65,7 +83,7 @@
                           </li>
                         </ul>
                         <div class="bids-time">
-                          <h3>Posted : 5 Days Ago</h3>
+                          <h3>Posted : <?php echo get_default_date($job['created_at']); ?></h3>
                           <br />
                           <p>Open</p>
                         </div>
@@ -77,13 +95,10 @@
                       <div class="post-bar">
                         <div class="post_topbar">
                           <div class="usy-dt">
-                            <img src="Apps/freelancer/container/images/resources/bg-img2.png" alt="" />
+                            <img src="scripts/freelancer/containers/images/resources/bg-img2.png" alt="" />
                             <div class="usy-name">
-                              <h3>John Doe</h3>
-                              <span
-                                ><img src="images/clock.png" alt="" />3 min
-                                ago</span
-                              >
+                          <h3><?php echo htmlspecialchars($job['title']); ?></h3>
+                          <span><img src="scripts/freelancer/containers/images/clock.png" alt="" /><?php echo get_default_date($job['created_at']); ?></span>
                             </div>
                           </div>
                           <div class="ed-opts">
@@ -102,14 +117,10 @@
                         <div class="epi-sec">
                           <ul class="descp">
                             <li>
-                              <img src="images/icon8.png" alt="" /><span
-                                >Epic Coder</span
-                              >
+                              <img src="scripts/freelancer/containers/images/icon8.png" alt="" /><span>Client</span>
                             </li>
                             <li>
-                              <img src="images/icon9.png" alt="" /><span
-                                >India</span
-                              >
+                              <img src="scripts/freelancer/containers/images/icon9.png" alt="" /><span><?php echo htmlspecialchars($job['location']); ?></span>
                             </li>
                           </ul>
                           <ul class="bk-links">
@@ -126,29 +137,22 @@
                           </ul>
                         </div>
                         <div class="job_descp accountnone">
-                          <h3>Senior Wordpress Developer</h3>
+                          <h3><?php echo htmlspecialchars($job['title']); ?></h3>
                           <ul class="job-dt">
                             <li>
-                              <a href="#">Full Time</a>
+                              <a href="#"><?php echo htmlspecialchars($job['jobtype']); ?></a>
                             </li>
-                            <li><span>$600 / Mannual</span></li>
+                            <li><span>$<?php echo htmlspecialchars($job['minbudget']); ?> - $<?php echo htmlspecialchars($job['maxbudget']); ?></span></li>
                           </ul>
                           <p>
-                            Lorem ipsum dolor sit amet, consectetur adipiscing
-                            elit. In porttitor ligula et dolor dignissim, sit
-                            amet efficitur felis maximus. Suspendisse metus
-                            magna, tempus eu ultrices et, maximus id tellus. Ut
-                            eu lacinia ante, id facilisis enim. s. ut suscipit
-                            urna sollicitudin at...<a href="#" title=""
-                              >view more</a
-                            >
+                            <?php echo nl2br(htmlspecialchars($job['description'])); ?>
                           </p>
                           <ul class="skill-tags">
-                            <li><a href="#" title="">HTML</a></li>
-                            <li><a href="#" title="">PHP</a></li>
-                            <li><a href="#" title="">CSS</a></li>
-                            <li><a href="#" title="">Javascript</a></li>
-                            <li><a href="#" title="">Wordpress</a></li>
+                            <?php if (!empty($job['keywords'])) { ?>
+                              <?php foreach (explode(',', $job['keywords']) as $keyword) { ?>
+                                <li><a href="#" title=""><?php echo htmlspecialchars(trim($keyword)); ?></a></li>
+                              <?php } ?>
+                            <?php } ?>
                           </ul>
                         </div>
                         <div class="job-status-bar btm-line">
