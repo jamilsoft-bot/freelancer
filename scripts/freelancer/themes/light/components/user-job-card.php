@@ -1,0 +1,41 @@
+<li>
+    <!-- Job Listing -->
+    <div class="job-listing">
+
+        <!-- Job Listing Details -->
+        <div class="job-listing-details">
+
+            <!-- Logo -->
+            <!-- 											<a href="#" class="job-listing-company-logo">
+												<img src="images/company-logo-05.png" alt="">
+											</a> -->
+
+            <!-- Details -->
+            <div class="job-listing-description">
+                <h3 class="job-listing-title"><a href="#"><?php echo $job['title'] ?></a> <span class="dashboard-status-button green">Pending Approval</span></h3>
+
+                <!-- Job Listing Footer -->
+                <div class="job-listing-footer">
+                    <ul>
+                        <li><i class="icon-material-outline-date-range"></i> Posted on <?php echo get_default_date($job['date']) ?></li>
+                        <li><i class="icon-material-outline-date-range"></i> Expiring on 
+                        <?php 
+                        $strdate = get_default_date($job['date']);
+                        $dat = DateTime::createFromFormat("M d, Y", $strdate);
+                        $dat->modify("+5 days");
+                        echo $dat->format("M d, Y")  
+                        
+                        ?> </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="buttons-to-right always-visible">
+        <a href="dashboard-manage-candidates.html" class="button ripple-effect"><i class="icon-material-outline-supervisor-account"></i> Manage Candidates <span class="button-info">0</span></a>
+        <a href="#" class="button gray ripple-effect ico" title="Edit" data-tippy-placement="top"><i class="icon-feather-edit"></i></a>
+        <a href="?action=managejobs&del=<?php echo $job['post_id'] ?>&id=<?php echo $job['post_id'] ?>" class="button gray ripple-effect ico" title="Remove" data-tippy-placement="top"><i class="icon-feather-trash-2"></i></a>
+    </div>
+</li>
