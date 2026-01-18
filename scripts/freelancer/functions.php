@@ -73,6 +73,192 @@ function fetchdata($table,$prikey,$prikeyvalue){
     return $xt->fetch_assoc();
 }
 
+/**
+ * Returns a sanitized string value for safe display/storage.
+ */
+function sanitizeText($value) {
+    return trim(strip_tags($value ?? ""));
+}
+
+/**
+ * Returns the current logged-in user ID or null when unauthenticated.
+ */
+function currentUserId() {
+    return isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : null;
+}
+
+/**
+ * Fetches a single job post by ID.
+ */
+function getJobPost(mysqli $conn, int $postId) {
+    $stmt = mysqli_prepare($conn, "SELECT * FROM user_posts WHERE post_id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $postId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $job = mysqli_fetch_assoc($result);
+    mysqli_stmt_close($stmt);
+    return $job;
+}
+
+/**
+ * Fetches job posts with optional status filtering.
+ */
+function getJobPosts(mysqli $conn, string $status = 'open') {
+    $stmt = mysqli_prepare($conn, "SELECT * FROM user_posts WHERE type = 'job' AND status = ? ORDER BY created_at DESC");
+    mysqli_stmt_bind_param($stmt, "s", $status);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $jobs = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    mysqli_stmt_close($stmt);
+    return $jobs;
+}
+
+/**
+ * Fetches all jobs created by a specific user.
+ */
+function getUserJobs(mysqli $conn, int $userId) {
+    $stmt = mysqli_prepare($conn, "SELECT * FROM user_posts WHERE type = 'job' AND user_id = ? ORDER BY created_at DESC");
+    mysqli_stmt_bind_param($stmt, "i", $userId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $jobs = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    mysqli_stmt_close($stmt);
+    return $jobs;
+}
+
+/**
+ * Creates a new job post and returns the inserted job ID on success.
+ */
+function createJobPost(mysqli $conn, int $userId, array $data) {
+    $stmt = mysqli_prepare(
+        $conn,
+        "INSERT INTO user_posts (user_id, type, title, jobtype, category, location, minbudget, maxbudget, keywords, description, attachment, status)
+         VALUES (?, 'job', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open')"
+    );
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        "issssddsss",
+        $userId,
+        $data['title'],
+        $data['jobtype'],
+        $data['category'],
+        $data['location'],
+        $data['minbudget'],
+        $data['maxbudget'],
+        $data['keywords'],
+        $data['description'],
+        $data['attachment']
+    );
+
+    $result = mysqli_stmt_execute($stmt);
+    $insertId = $result ? mysqli_insert_id($conn) : false;
+    mysqli_stmt_close($stmt);
+    return $insertId;
+}
+
+/**
+ * Uploads a job attachment (image or PDF) and returns the stored path or null.
+ */
+function uploadJobAttachment(array $file) {
+    if (!isset($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+
+    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
+    if (!in_array($file['type'], $allowedTypes, true)) {
+        return null;
+    }
+
+    $targetDir = 'data/uploads/jobs';
+    if (!is_dir($targetDir)) {
+        mkdir($targetDir, 0755, true);
+    }
+
+    $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
+    $targetPath = $targetDir . '/' . uniqid('job_', true) . '_' . $safeName;
+
+    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+        return $targetPath;
+    }
+
+    return null;
+}
+/**
+ * Updates the status of a job post owned by the supplied user.
+ */
+function updateJobStatus(mysqli $conn, int $postId, int $userId, string $status) {
+    $stmt = mysqli_prepare($conn, "UPDATE user_posts SET status = ? WHERE post_id = ? AND user_id = ?");
+    mysqli_stmt_bind_param($stmt, "sii", $status, $postId, $userId);
+    $result = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    return $result;
+}
+
+/**
+ * Creates a contract for an accepted application and returns the new contract ID.
+ */
+function createContract(mysqli $conn, int $jobId, int $applicationId, int $clientId, int $freelancerId) {
+    $stmt = mysqli_prepare(
+        $conn,
+        "INSERT INTO contracts (job_id, application_id, client_id, freelancer_id, status)
+         VALUES (?, ?, ?, ?, 'pending')"
+    );
+    mysqli_stmt_bind_param($stmt, "iiii", $jobId, $applicationId, $clientId, $freelancerId);
+    $result = mysqli_stmt_execute($stmt);
+    $insertId = $result ? mysqli_insert_id($conn) : false;
+    mysqli_stmt_close($stmt);
+    return $insertId;
+}
+
+/**
+ * Fetches a single contract by ID.
+ */
+function getContract(mysqli $conn, int $contractId) {
+    $stmt = mysqli_prepare($conn, "SELECT * FROM contracts WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $contractId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $contract = mysqli_fetch_assoc($result);
+    mysqli_stmt_close($stmt);
+    return $contract;
+}
+
+/**
+ * Fetches contracts visible to a user by role.
+ */
+function getUserContracts(mysqli $conn, int $userId) {
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT c.*, p.title AS job_title
+         FROM contracts c
+         LEFT JOIN user_posts p ON p.post_id = c.job_id
+         WHERE c.client_id = ? OR c.freelancer_id = ?
+         ORDER BY c.created_at DESC"
+    );
+    mysqli_stmt_bind_param($stmt, "ii", $userId, $userId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $rows = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    mysqli_stmt_close($stmt);
+    return $rows;
+}
+
+/**
+ * Updates a contract status if the user is part of the contract.
+ */
+function updateContractStatus(mysqli $conn, int $contractId, int $userId, string $status) {
+    $stmt = mysqli_prepare(
+        $conn,
+        "UPDATE contracts
+         SET status = ?
+         WHERE id = ? AND (client_id = ? OR freelancer_id = ?)"
+    );
+    mysqli_stmt_bind_param($stmt, "siii", $status, $contractId, $userId, $userId);
+    $result = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    return $result;
+}
   function insertdata($table,$data_array)
   {
     global $JX_db;
@@ -269,17 +455,6 @@ function deleteNotification($conn, $notification_id, $user_id) {
     return true;
 }
 
-// After inserting message
-createNotification(
-    $conn,
-    $receiver_id = null,
-    "New Message",
-    "You have a new message regarding your application.",
-    "message",
-    $application_id = null,
-    $message_id = null,
-    "/chat.php?app=".$application_id
-);
 
 
 function createApplication(
@@ -443,16 +618,6 @@ function deleteApplication($conn, $application_id) {
     return true;
 }
 
-updateApplicationStatus($conn, $app_id = null, 'accepted', 'Welcome onboard!');
-
-createNotification(
-    $conn,
-    $freelancer_id = null,
-    'Application Accepted',
-    'Your proposal has been accepted.',
-    'status_update',
-    $app_id
-);
 
 
 function createEscrow(
@@ -810,4 +975,3 @@ function getWalletTransactions($conn, $user_id, $limit = 50) {
     mysqli_stmt_close($stmt);
     return $rows;
 }
-

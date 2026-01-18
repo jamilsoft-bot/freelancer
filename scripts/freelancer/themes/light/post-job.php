@@ -15,6 +15,12 @@
 							</ul>
 						</nav>
 					</div>
+					<?php if (isset($_GET['error'])) { ?>
+						<div class="notification error"><?php echo htmlspecialchars($_GET['error']); ?></div>
+					<?php } ?>
+					<?php if (isset($_GET['success'])) { ?>
+						<div class="notification success"><?php echo htmlspecialchars($_GET['success']); ?></div>
+					<?php } ?>
 
 					<!-- Row -->
 					<form action="?action=userpostapi" method="post" enctype="multipart/form-data">
@@ -35,7 +41,7 @@
 										<div class="col-xl-4">
 											<div class="submit-field">
 												<h5>Job Title</h5>
-												<input type="text" name="title" class="with-border">
+												<input type="text" name="title" class="with-border" required>
 												<input type="hidden" name="type" value="job">
 											</div>
 										</div>
@@ -43,7 +49,7 @@
 										<div class="col-xl-4">
 											<div class="submit-field">
 												<h5>Job Type</h5>
-												<select class="selectpicker with-border" data-size="7" name="jobtype" title="Select Job Type">
+												<select class="selectpicker with-border" data-size="7" name="jobtype" title="Select Job Type" required>
 													<option>Full Time</option>
 													<option>Freelance</option>
 													<option>Part Time</option>
@@ -56,7 +62,7 @@
 										<div class="col-xl-4">
 											<div class="submit-field">
 												<h5>Job Category</h5>
-												<select class="selectpicker with-border" data-size="7" name="category" title="Select Category">
+												<select class="selectpicker with-border" data-size="7" name="category" title="Select Category" required>
 													<option>Accounting and Finance</option>
 													<option>Clerical & Data Entry</option>
 													<option>Counseling</option>
@@ -77,7 +83,7 @@
 												<h5>Location</h5>
 												<div class="input-with-icon">
 													<div id="autocomplete-container">
-														<input id="autocomplete-input" name="location" class="with-border" type="text" placeholder="Type Address">
+														<input id="autocomplete-input" name="location" class="with-border" type="text" placeholder="Type Address" required>
 													</div>
 													<i class="icon-material-outline-location-on"></i>
 												</div>
@@ -90,13 +96,13 @@
 												<div class="row">
 													<div class="col-xl-6">
 														<div class="input-with-icon">
-															<input class="with-border" name="minbudget" type="text" placeholder="Min">
+															<input class="with-border" name="minbudget" type="text" placeholder="Min" required>
 															<i class="currency">USD</i>
 														</div>
 													</div>
 													<div class="col-xl-6">
 														<div class="input-with-icon">
-															<input class="with-border" name="maxbudget" type="text" placeholder="Max">
+															<input class="with-border" name="maxbudget" type="text" placeholder="Max" required>
 															<i class="currency">USD</i>
 														</div>
 													</div>
@@ -109,7 +115,7 @@
 												<h5>Tags <span>(optional)</span> <i class="help-icon" data-tippy-placement="right" title="Maximum of 10 tags"></i></h5>
 												<div class="keywords-container">
 													<div class="keyword-input-container">
-														<input type="text" name="keywords" class="keyword-input with-border" placeholder="e.g. job title, responsibilites" />
+													<input type="text" name="keywords" class="keyword-input with-border" placeholder="e.g. job title, responsibilites" />
 														<button class="keyword-input-button ripple-effect"><i class="icon-material-outline-add"></i></button>
 													</div>
 													<div class="keywords-list"><!-- keywords go here --></div>
@@ -122,7 +128,7 @@
 										<div class="col-xl-12">
 											<div class="submit-field">
 												<h5>Job Description</h5>
-												<textarea cols="30" rows="5" class="with-border"></textarea>
+												<textarea cols="30" rows="5" class="with-border" name="description" required></textarea>
 												<div class="uploadButton margin-top-30">
 													<input class="uploadButton-input" name="files" type="file" accept="image/*, application/pdf" id="upload"  />
 													<label class="uploadButton-button ripple-effect" for="upload">Upload Files</label>

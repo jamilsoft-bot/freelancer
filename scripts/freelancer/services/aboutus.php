@@ -10,7 +10,7 @@ class aboutus extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/aboutus.php";
+        include "scripts/freelancer/containers/aboutus.php";
     }
 
    

@@ -64,6 +64,8 @@ $userdata = fetchuserprofile($_SESSION['user_id']);
 									<li><a href="#"><i class="icon-material-outline-question-answer"></i> Messages <span class="nav-tag">2</span></a></li>
 									<li><a href="#"><i class="icon-material-outline-star-border"></i> Bookmarks</a></li>
 									<li><a href="?action=comingsoon"><i class="icon-material-outline-rate-review"></i> Reviews</a></li>
+									<li><a href="?action=myproposals"><i class="icon-material-outline-gavel"></i> My Proposals</a></li>
+									<li><a href="?action=contracts"><i class="icon-material-outline-assignment"></i> Contracts</a></li>
 								</ul>
 
 								<ul data-submenu-title="Organize and Manage">
@@ -86,7 +88,7 @@ $userdata = fetchuserprofile($_SESSION['user_id']);
 
 								<ul data-submenu-title="Account">
 									<li><a href="fupdateprofile"><i class="icon-material-outline-settings"></i> Settings</a></li>
-									<li><a href="entry"><i class="icon-material-outline-power-settings-new"></i> Logout</a></li>
+									<li><a href="logout"><i class="icon-material-outline-power-settings-new"></i> Logout</a></li>
 								</ul>
 
 							</div>

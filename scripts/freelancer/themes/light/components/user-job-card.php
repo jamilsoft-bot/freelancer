@@ -12,18 +12,33 @@
 
             <!-- Details -->
             <div class="job-listing-description">
-                <h3 class="job-listing-title"><a href="#"><?php echo $job['title'] ?></a> <span class="dashboard-status-button green">Pending Approval</span></h3>
+                <?php $jobStatus = $job['status'] ?? 'open'; ?>
+                <h3 class="job-listing-title">
+                    <a href="fdashboard?action=jobproposals&job_id=<?php echo $job['post_id']; ?>"><?php echo htmlspecialchars($job['title']); ?></a>
+                    <span class="dashboard-status-button <?php echo $jobStatus === 'open' ? 'green' : 'red'; ?>">
+                        <?php echo ucfirst($jobStatus); ?>
+                    </span>
+                </h3>
 
                 <!-- Job Listing Footer -->
                 <div class="job-listing-footer">
                     <ul>
-                        <li><i class="icon-material-outline-date-range"></i> Posted on <?php echo get_default_date($job['date']) ?></li>
+                        <?php $createdAt = $job['created_at'] ?? $job['date'] ?? null; ?>
+                        <li><i class="icon-material-outline-date-range"></i> Posted on <?php echo $createdAt ? get_default_date($createdAt) : 'N/A'; ?></li>
                         <li><i class="icon-material-outline-date-range"></i> Expiring on 
                         <?php 
-                        $strdate = get_default_date($job['date']);
-                        $dat = DateTime::createFromFormat("M d, Y", $strdate);
-                        $dat->modify("+5 days");
-                        echo $dat->format("M d, Y")  
+                        if ($createdAt) {
+                            $strdate = get_default_date($createdAt);
+                            $dat = DateTime::createFromFormat("M d, Y", $strdate);
+                            if ($dat) {
+                                $dat->modify("+5 days");
+                                echo $dat->format("M d, Y");
+                            } else {
+                                echo 'N/A';
+                            }
+                        } else {
+                            echo 'N/A';
+                        }
                         
                         ?> </li>
                     </ul>
@@ -34,8 +49,8 @@
 
     <!-- Buttons -->
     <div class="buttons-to-right always-visible">
-        <a href="dashboard-manage-candidates.html" class="button ripple-effect"><i class="icon-material-outline-supervisor-account"></i> Manage Candidates <span class="button-info">0</span></a>
-        <a href="#" class="button gray ripple-effect ico" title="Edit" data-tippy-placement="top"><i class="icon-feather-edit"></i></a>
+        <a href="fdashboard?action=jobproposals&job_id=<?php echo $job['post_id']; ?>" class="button ripple-effect"><i class="icon-material-outline-supervisor-account"></i> View Proposals</a>
+        <a href="fapi?action=togglejobstatus&job_id=<?php echo $job['post_id']; ?>" class="button gray ripple-effect ico" title="Toggle Status" data-tippy-placement="top"><i class="icon-feather-refresh-ccw"></i></a>
         <a href="?action=managejobs&del=<?php echo $job['post_id'] ?>&id=<?php echo $job['post_id'] ?>" class="button gray ripple-effect ico" title="Remove" data-tippy-placement="top"><i class="icon-feather-trash-2"></i></a>
     </div>
 </li>

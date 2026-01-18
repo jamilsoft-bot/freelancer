@@ -58,8 +58,15 @@
 				<!-- Welcome Text -->
 				<div class="welcome-text">
 					<h3>We're glad to see you again!</h3>
-					<span>Don't have an account? <a href="pages-register.html">Sign Up!</a></span>
+					<span>Don't have an account? <a href="register">Sign Up!</a></span>
 				</div>
+
+				<?php if (isset($_GET['error'])) { ?>
+					<div class="notification error"><?php echo htmlspecialchars($_GET['error']); ?></div>
+				<?php } ?>
+				<?php if (isset($_GET['success'])) { ?>
+					<div class="notification success"><?php echo htmlspecialchars($_GET['success']); ?></div>
+				<?php } ?>
 					
 				<!-- Form -->
 				<form method="post" action="processlogin" id="login-form">

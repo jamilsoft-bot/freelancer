@@ -10,7 +10,7 @@ class settings extends JK_Action implements JXK_Action
     }
     public function addAction()
     {
-        include "Apps/freelancer/containers/profile-account-setting.php";
+        include "scripts/freelancer/containers/profile-account-setting.php";
     }
 
    

@@ -57,8 +57,11 @@
 						<!-- Welcome Text -->
 						<div class="welcome-text">
 							<h3 style="font-size: 26px;">Let's create your account!</h3>
-							<span>Already have an account? <a href="pages-login.html">Log In!</a></span>
+							<span>Already have an account? <a href="entry">Log In!</a></span>
 						</div>
+						<?php if (isset($_GET['error'])) { ?>
+							<div class="notification error"><?php echo htmlspecialchars($_GET['error']); ?></div>
+						<?php } ?>
 						<form method="post" action="processreg" id="register-account-formx">
 
 						<!-- Account Type -->
